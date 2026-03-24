@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Specially for REINA ❤️</title>
+    <style>
+        body { margin: 0; overflow: hidden; background: #000; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+
+        /* LOADING SCREEN */
+        #loading-screen { 
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+            background: radial-gradient(circle, #1a0026, #000); 
+            display: flex; justify-content: center; align-items: center; 
+            z-index: 100; color: white; text-align: center; 
+        }
+        .heart-loader { font-size: 50px; animation: pulse 1s infinite; margin-bottom: 20px; }
+        @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.3); } }
+        .progress-container { width: 200px; height: 8px; background: rgba(255, 255, 255, 0.1); border-radius: 10px; margin: 15px auto; overflow: hidden; }
+        .progress-bar { width: 0%; height: 100%; background: linear-gradient(to right, #ff00ff, #7000ff); transition: width 0.1s linear; }
+
+        /* CANVAS & OVERLAY */
+        #canvas { display: block; opacity: 0; transition: opacity 1s; width: 100vw; height: 100vh; }
+        #overlay { 
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+            background: rgba(0,0,0,0.7); 
+            display: flex; justify-content: center; align-items: center; 
+            z-index: 10; transition: opacity 1s; 
+        }
+
+        /* CARD PERTANYAAN */
+        .card { 
+            background: rgba(255, 255, 255, 0.1); padding: 25px; 
+            border-radius: 20px; border: 1px solid rgba(255, 255, 255, 0.2); 
+            text-align: center; backdrop-filter: blur(15px); color: white; 
+            width: 85%; max-width: 350px; 
+            min-height: 200px; position: relative; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        .btn-group { display: flex; gap: 10px; justify-content: center; margin-top: 25px; flex-wrap: wrap; }
+        button { 
+            background: #ff00ff; color: white; border: none; 
+            padding: 12px 20px; border-radius: 50px; cursor: pointer; 
+            font-weight: bold; font-size: 14px; transition: 0.3s;
+        }
+        button:hover { transform: translateY(-3px); box-shadow: 0 5px 15px rgba(255, 0, 255, 0.4); }
+        .btn-no { background: #444; transition: all 0.2s ease; position: relative; }
+
+        @media (max-width: 600px) {
+            h2 { font-size: 1.2rem; }
+            p { font-size: 0.9rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="loading-screen">
+  <div class="loading-content">
+    <div class="heart-loader">❤️</div>
+    <p>Loading something special for REINA...</p>
+    <div class="progress-container"><div class="progress-bar" id="bar"></div></div>
+    <div id="percent">0%</div>
+  </div>
+</div>
+
+<div id="overlay" style="display:none; opacity:0;">
+  <div class="card" id="step1">
+    <h2>Halo... ❤️</h2>
+    <p>Lagi apa? Cuma mau kasih liat sesuatu yang seru nih.</p>
+    <button onclick="toStep(2)">Apa tuh? 🤔</button>
+  </div>
+
+  <div class="card" id="step2" style="display:none;">
+    <h2>Bentar ya...</h2>
+    <p>Sebelum liat, janji dulu jangan bosen ya kalau aku muncul terus? haha</p>
+    <div class="btn-group">
+      <button onclick="toStep(3)">Janji, Gak Bakal! ✨</button>
+      <button class="btn-no" onmouseover="moveNo(this)" onclick="moveNo(this)">Bosen Wleee 😜</button>
+    </div>
+  </div>
+
+  <div class="card" id="step3" style="display:none;">
+    <h2>Anyway... ✨</h2>
+    <p>Makasih ya udah selalu asik diajak ngobrol belakangan ini.</p>
+    <button onclick="toStep(4)">Sama-samaaa 😊</button>
+  </div>
+
+  <div class="card" id="step4" style="display:none;">
+    <h2>Jujur Saja...</h2>
+    <p>Hari-hariku jadi lebih berwarna sejak ada kamu. Kamu ngerasa gitu juga gak?</p>
+    <div class="btn-group">
+      <button onclick="toStep(5)">Iyaa Samaa 🤭</button>
+      <button class="btn-no" onmouseover="moveNo(this)" onclick="moveNo(this)">Gak Tuh 😋</button>
+    </div>
+  </div>
+
+  <div class="card" id="step5" style="display:none;">
+    <h2>I Mean It. ❤️</h2>
+    <p>Cuma mau bilang, makasih udah ada. Udah gitu aja. Klik ini ya!</p>
+    <button onclick="startApp()">Lihat Kejutan ✨</button>
+  </div>
+</div>
+
+<canvas id="canvas"></canvas>
+
+<audio id="myAudio" loop>
+  <source src="https://github.com/EdgarElvillio/song/raw/refs/heads/main/ssstik.io_1774348446542.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+let width, height, heartParticles = [], stars = [], shootingStars = [];
+let angleX = 0, angleY = 0, targetAngleX = 0, targetAngleY = 0;
+let isDragging = false, lastX = 0, lastY = 0;
+
+function init() {
+  width = canvas.width = window.innerWidth;
+  height = canvas.height = window.innerHeight;
+  heartParticles = []; stars = []; shootingStars = [];
+  
+  const scaleBase = Math.min(width, height) / 40; 
+  
+  for (let i = 0; i < 350; i++) {
+    stars.push({ x: Math.random() * width, y: Math.random() * height, size: Math.random() * 1.5, opacity: Math.random(), fade: Math.random() * 0.02 + 0.005 });
+  }
+  
+  for (let i = 0; i < 250; i++) {
+    const t = (i / 250) * Math.PI * 2;
+    const x = 16 * Math.pow(Math.sin(t), 3);
+    const y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+    
+    heartParticles.push({ 
+      x3d: x * scaleBase, 
+      y3d: y * scaleBase, 
+      z3d: (Math.random() - 0.5) * (scaleBase * 2), 
+      text: i % 2 === 0 ? "Thank You" : "REINA", 
+      color: `hsl(${Math.random() * 40 + 340}, 100%, 75%)`, 
+      size: Math.random() * (scaleBase/4) + (scaleBase/2) 
+    });
+  }
+}
+
+function moveNo(btn) {
+  const randomX = (Math.random() - 0.5) * 200;
+  const randomY = (Math.random() - 0.5) * 150;
+  btn.style.transform = `translate(${randomX}px, ${randomY}px)`;
+}
+
+function toStep(n) {
+  document.querySelectorAll('.card').forEach(c => c.style.display = "none");
+  const nextStep = document.getElementById("step" + n);
+  if(nextStep) nextStep.style.display = "block";
+}
+
+function startApp() {
+  const audio = document.getElementById("myAudio");
+  audio.play().catch(e => console.log("Autoplay blocked"));
+  document.getElementById("overlay").style.display = "none";
+  document.getElementById("canvas").style.opacity = "1";
+  init();
+}
+
+function draw() {
+  ctx.fillStyle = "#000"; ctx.fillRect(0, 0, width, height);
+  
+  stars.forEach(s => {
+    s.opacity += s.fade; if (s.opacity > 1 || s.opacity < 0) s.fade = -s.fade;
+    ctx.globalAlpha = Math.max(0, s.opacity); ctx.fillStyle = "white";
+    ctx.beginPath(); ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2); ctx.fill();
+  });
+  
+  if (Math.random() < 0.02) shootingStars.push({ x: Math.random() * width, y: 0, len: Math.random() * 80 + 50, speed: Math.random() * 10 + 5, opacity: 1 });
+  shootingStars.forEach((s, i) => {
+    ctx.globalAlpha = s.opacity; ctx.strokeStyle = "white"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(s.x, s.y); ctx.lineTo(s.x - s.len, s.y + s.len); ctx.stroke();
+    s.x -= s.speed; s.y += s.speed; s.opacity -= 0.01;
+    if (s.opacity <= 0) shootingStars.splice(i, 1);
+  });
+  
+  if (document.getElementById("overlay").style.display === "none") {
+    if (!isDragging) targetAngleY += 0.003;
+    angleX += (targetAngleX - angleX) * 0.05; angleY += (targetAngleY - angleY) * 0.05;
+    
+    let projected = heartParticles.map(p => {
+      let cY = Math.cos(angleY), sY = Math.sin(angleY), cX = Math.cos(angleX), sX = Math.sin(angleX);
+      let rx = p.x3d * cY - p.z3d * sY, rz1 = p.x3d * sY + p.z3d * cY;
+      let ry = p.y3d * cX - rz1 * sX, rz = p.y3d * sX + rz1 * cX;
+      let s = 400 / (400 + rz);
+      return { x: rx * s + width / 2, y: ry * s + height / 2, scale: s, color: p.color, text: p.text, size: p.size, z: rz };
+    }).sort((a, b) => b.z - a.z);
+
+    projected.forEach(p => {
+      ctx.save(); ctx.globalAlpha = Math.max(0.1, (p.z + 400) / 800);
+      ctx.translate(p.x, p.y); ctx.scale(p.scale, p.scale);
+      ctx.fillStyle = p.color; ctx.font = `bold ${p.size}px Arial`;
+      ctx.textAlign = "center"; ctx.fillText(p.text, 0, 0); ctx.restore();
+    });
+
+    ctx.save(); ctx.translate(width/2, height/2);
+    ctx.fillStyle = "white"; 
+    let fontSize = Math.min(width, height) / 15;
+    ctx.font = `bold ${fontSize}px Arial`; ctx.textAlign = "center";
+    ctx.shadowBlur = 20; ctx.shadowColor = "#ff00ff";
+    ctx.fillText("Glad To Have You, REINA ❤️", 0, 0); ctx.restore();
+  }
+  requestAnimationFrame(draw);
+}
+
+function runLoading() {
+  let bar = document.getElementById("bar"), w = 0;
+  let interval = setInterval(() => {
+    if (w >= 100) { clearInterval(interval); document.getElementById("loading-screen").style.display = "none";
+      const ov = document.getElementById("overlay"); ov.style.display = "flex"; setTimeout(()=>ov.style.opacity="1", 10);
+    } else { w++; bar.style.width = w + "%"; document.getElementById("percent").innerText = w + "%"; }
+  }, 30);
+}
+
+window.onload = () => { init(); draw(); runLoading(); };
+window.addEventListener("resize", init);
+
+// MOUSE EVENTS
+window.addEventListener("mousedown", e => { isDragging = true; lastX = e.clientX; lastY = e.clientY; });
+window.addEventListener("mousemove", e => { if (isDragging) { targetAngleY += (e.clientX - lastX) * 0.01; targetAngleX -= (e.clientY - lastY) * 0.01; lastX = e.clientX; lastY = e.clientY; } });
+window.addEventListener("mouseup", () => isDragging = false);
+
+// TOUCH EVENTS (HP)
+window.addEventListener("touchstart", e => { isDragging = true; lastX = e.touches[0].clientX; lastY = e.touches[0].clientY; });
+window.addEventListener("touchmove", e => { if (isDragging) { targetAngleY += (e.touches[0].clientX - lastX) * 0.01; targetAngleX -= (e.touches[0].clientY - lastY) * 0.01; lastX = e.touches[0].clientX; lastY = e.touches[0].clientY; } });
+window.addEventListener("touchend", () => isDragging = false);
+</script>
+
+</body>
+</html>
